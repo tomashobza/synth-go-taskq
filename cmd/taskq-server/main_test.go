@@ -25,7 +25,7 @@ func envFrom(kv map[string]string) func(string) (string, bool) {
 func TestRunArgumentErrors(t *testing.T) {
 	ctx := context.Background()
 	cases := map[string][]string{
-		"database URL is required": nil,
+		"database URL is required":    nil,
 		"usage: taskq-server migrate": {"migrate", "--database-url", "postgres://x"},
 		"unexpected arguments":        {"--database-url", "postgres://x", "serve-please"},
 	}
@@ -111,7 +111,7 @@ func TestServeAndShutdown(t *testing.T) {
 		t.Fatalf("metrics missing %q", missing)
 	}
 	resp, err := http.Get(base + "/readyz")
-	if err != nil || resp.StatusCode != 200 {
+	if err != nil || resp.StatusCode != http.StatusOK {
 		t.Fatalf("readyz: %v %v", resp, err)
 	}
 	_ = resp.Body.Close()

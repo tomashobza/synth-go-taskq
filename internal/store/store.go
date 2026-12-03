@@ -18,11 +18,11 @@ import (
 
 // Store runs queue operations against a pool or a transaction.
 type Store struct {
-	db db.DBTX
+	db db.Querier
 }
 
 // New returns a Store over q (usually a *pgxpool.Pool).
-func New(q db.DBTX) *Store { return &Store{db: q} }
+func New(q db.Querier) *Store { return &Store{db: q} }
 
 // WithTx returns a Store whose operations run inside tx.
 func (s *Store) WithTx(tx pgx.Tx) *Store { return &Store{db: tx} }

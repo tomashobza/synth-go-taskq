@@ -174,13 +174,14 @@ func (s *Scheduler) Tick(ctx context.Context) (int, error) {
 				Priority: sch.Priority, MaxAttempts: sch.MaxAttempts, UniqueKey: UniqueKey(sch.Name),
 			})
 			var ve *taskq.ValidationError
-			if errors.As(err, &ve) {
+			switch {
+			case errors.As(err, &ve):
 				s.log.Error("cron schedule produces invalid job, skipping run", "schedule", sch.Name, "err", err)
-			} else if err != nil {
+			case err != nil:
 				return fmt.Errorf("enqueue for schedule %s: %w", sch.Name, err)
-			} else if res.Duplicate {
+			case res.Duplicate:
 				s.log.Warn("previous run still active, skipping", "schedule", sch.Name, "job_id", res.Job.ID)
-			} else {
+			default:
 				fired++
 				s.metrics.CronFired(sch.Name)
 				s.log.Info("cron fired", "schedule", sch.Name, "job_id", res.Job.ID, "next_run_at", next)

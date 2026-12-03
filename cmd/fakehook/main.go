@@ -18,14 +18,20 @@ import (
 )
 
 func main() {
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, "fakehook:", err)
+		os.Exit(1)
+	}
+}
+
+func run() error {
 	listen := flag.String("listen", envOr("FAKEHOOK_LISTEN", ":8901"), "listen address [$FAKEHOOK_LISTEN]")
 	secret := flag.String("secret", os.Getenv("TASKQ_WEBHOOK_SECRET"), "HMAC key to verify signatures [$TASKQ_WEBHOOK_SECRET]")
 	flag.Parse()
 
 	log, err := logging.New(os.Stdout, "info", envOr("TASKQ_LOG_FORMAT", "json"), "fakehook")
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "fakehook:", err)
-		os.Exit(1)
+		return err
 	}
 	rc := &fakehook.Receiver{Secret: []byte(*secret), Log: log}
 	srv := &http.Server{Addr: *listen, Handler: rc.Handler(), ReadHeaderTimeout: 5 * time.Second}
@@ -34,15 +40,15 @@ func main() {
 	defer stop()
 	go func() {
 		<-ctx.Done()
-		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		shutdownCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 		defer cancel()
 		_ = srv.Shutdown(shutdownCtx)
 	}()
 	log.Info("fakehook listening", "addr", *listen)
 	if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
-		log.Error("serve", "err", err)
-		os.Exit(1)
+		return err
 	}
+	return nil
 }
 
 func envOr(k, def string) string {

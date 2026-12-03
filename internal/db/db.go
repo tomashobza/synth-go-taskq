@@ -12,9 +12,9 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-// DBTX is satisfied by *pgxpool.Pool, *pgxpool.Conn and pgx.Tx so store code
+// Querier is satisfied by *pgxpool.Pool, *pgxpool.Conn and pgx.Tx so store code
 // can run inside or outside a caller's transaction.
-type DBTX interface {
+type Querier interface {
 	Exec(ctx context.Context, sql string, args ...any) (pgconn.CommandTag, error)
 	Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error)
 	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row

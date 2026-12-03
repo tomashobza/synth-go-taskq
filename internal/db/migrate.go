@@ -187,7 +187,7 @@ func (m *Migrator) To(ctx context.Context, target int) (int, error) {
 	return cur, nil
 }
 
-func (m *Migrator) ensureTable(ctx context.Context, q DBTX) error {
+func (m *Migrator) ensureTable(ctx context.Context, q Querier) error {
 	_, err := q.Exec(ctx, `CREATE TABLE IF NOT EXISTS schema_migrations (
 		version    integer PRIMARY KEY,
 		name       text NOT NULL,

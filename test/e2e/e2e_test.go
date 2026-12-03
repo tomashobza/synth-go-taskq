@@ -116,7 +116,7 @@ func waitHTTP(t *testing.T, url string) {
 			return false
 		}
 		_ = resp.Body.Close()
-		return resp.StatusCode == 200
+		return resp.StatusCode == http.StatusOK
 	})
 }
 

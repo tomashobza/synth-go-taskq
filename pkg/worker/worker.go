@@ -54,7 +54,7 @@ type Config struct {
 func (c *Config) setDefaults() {
 	if c.ID == "" {
 		host, _ := os.Hostname()
-		c.ID = fmt.Sprintf("%s-%d-%06x", host, os.Getpid(), rand.Uint32()&0xffffff)
+		c.ID = fmt.Sprintf("%s-%d-%06x", host, os.Getpid(), rand.Uint32()&0xffffff) //nolint:gosec // uniqueness suffix, not a secret
 	}
 	if c.LeaseTTL <= 0 {
 		c.LeaseTTL = 30 * time.Second
@@ -173,7 +173,7 @@ func (w *Worker) Run(ctx context.Context) error {
 
 	<-ctx.Done()
 	loops.Wait()
-	w.log.Info("worker draining", "in_flight", w.inFlight(), "grace", w.cfg.ShutdownGrace)
+	w.log.Info("worker draining", "in_flight", w.inFlight(), "grace", w.cfg.ShutdownGrace.String())
 
 	drained := make(chan struct{})
 	go func() {
@@ -249,7 +249,7 @@ func (w *Worker) fetchLoop(ctx, jobBase context.Context, queue string, concurren
 }
 
 func jitter(d time.Duration) time.Duration {
-	return time.Duration(float64(d) * (0.8 + 0.4*rand.Float64()))
+	return time.Duration(float64(d) * (0.8 + 0.4*rand.Float64())) //nolint:gosec // poll jitter, not a secret
 }
 
 func (w *Worker) heartbeatLoop(ctx context.Context) {

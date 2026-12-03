@@ -26,8 +26,9 @@ import (
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
-	if err := run(ctx, os.Args[1:], os.LookupEnv, os.Stdout, nil); err != nil {
+	err := run(ctx, os.Args[1:], os.LookupEnv, os.Stdout, nil)
+	stop()
+	if err != nil {
 		fmt.Fprintln(os.Stderr, "taskq-worker:", err)
 		os.Exit(1)
 	}
@@ -78,7 +79,7 @@ func run(ctx context.Context, args []string, lookup func(string) (string, bool),
 		_, _ = w.Write([]byte("ok\n"))
 	})
 	srv := &http.Server{Handler: mux, ReadHeaderTimeout: 5 * time.Second, ErrorLog: slog.NewLogLogger(log.Handler(), slog.LevelWarn)}
-	ln, err := net.Listen("tcp", cfg.MetricsListen)
+	ln, err := (&net.ListenConfig{}).Listen(ctx, "tcp", cfg.MetricsListen)
 	if err != nil {
 		return err
 	}

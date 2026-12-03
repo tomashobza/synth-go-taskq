@@ -77,7 +77,7 @@ func TestReceiverFailRateAndStatus(t *testing.T) {
 		t.Fatalf("MaxKept should keep the newest two: %+v", got)
 	}
 	req, _ := http.NewRequest(http.MethodDelete, srv.URL+"/deliveries", nil)
-	if resp, err := http.DefaultClient.Do(req); err != nil || resp.StatusCode != 204 {
+	if resp, err := http.DefaultClient.Do(req); err != nil || resp.StatusCode != http.StatusNoContent {
 		t.Fatalf("clear: %v", err)
 	}
 	if len(deliveries(t, srv.URL)) != 0 {

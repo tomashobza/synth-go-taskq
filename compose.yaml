@@ -1,5 +1,10 @@
 name: go-taskq
 
+x-taskq-env: &taskq-env
+  TASKQ_DATABASE_URL: postgres://taskq:taskq@postgres:5432/taskq?sslmode=disable
+  TASKQ_LOG_FORMAT: json
+  TASKQ_WEBHOOK_SECRET: dev-webhook-secret
+
 services:
   postgres:
     image: postgres:17-alpine
@@ -17,6 +22,43 @@ services:
       retries: 30
     volumes:
       - pgdata:/var/lib/postgresql/data
+
+  server:
+    # Built by `make docker-build` (docker build -t go-taskq:dev .).
+    image: go-taskq:dev
+    container_name: go-taskq-server
+    environment:
+      <<: *taskq-env
+    ports:
+      - "8900:8900"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  worker:
+    image: go-taskq:dev
+    container_name: go-taskq-worker
+    entrypoint: ["/usr/local/bin/taskq-worker"]
+    environment:
+      <<: *taskq-env
+      TASKQ_QUEUES: default=4,webhooks=8,cpu=2
+    ports:
+      - "8902:8902"
+    depends_on:
+      server:
+        condition: service_started
+
+  fakehook:
+    image: go-taskq:dev
+    container_name: go-taskq-fakehook
+    entrypoint: ["/usr/local/bin/fakehook"]
+    environment:
+      <<: *taskq-env
+    ports:
+      - "8901:8901"
+    depends_on:
+      server:
+        condition: service_started
 
 volumes:
   pgdata:
