@@ -34,6 +34,9 @@ func (j *Job) SetResult(v any) error {
 	return nil
 }
 
+// Result returns what SetResult stored, or nil.
+func (j *Job) Result() json.RawMessage { return j.result }
+
 // Handler processes one job. Returning nil marks it succeeded; any error
 // schedules a retry unless it is wrapped with Permanent.
 type Handler interface {

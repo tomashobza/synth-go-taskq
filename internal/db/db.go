@@ -4,6 +4,7 @@ package db
 import (
 	"context"
 	"fmt"
+	"math"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -21,7 +22,7 @@ type DBTX interface {
 
 // Options tune the connection pool.
 type Options struct {
-	MaxConns int32
+	MaxConns int
 	// Schema, when set, becomes the connection search_path. Tests use it to
 	// isolate packages that run in parallel against one database.
 	Schema string
@@ -34,7 +35,7 @@ func Connect(ctx context.Context, url string, opts Options) (*pgxpool.Pool, erro
 		return nil, fmt.Errorf("parse database url: %w", err)
 	}
 	if opts.MaxConns > 0 {
-		cfg.MaxConns = opts.MaxConns
+		cfg.MaxConns = int32(min(opts.MaxConns, math.MaxInt32)) //nolint:gosec // clamped on the line itself
 	}
 	if opts.Schema != "" {
 		cfg.ConnConfig.RuntimeParams["search_path"] = opts.Schema

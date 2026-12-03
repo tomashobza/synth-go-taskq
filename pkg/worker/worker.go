@@ -363,14 +363,14 @@ func (w *Worker) execute(base context.Context, tj taskq.Job) {
 			return
 		}
 		m.outcome(tj, outcomeSucceeded)
-		log.Info("job succeeded", "duration", elapsed)
+		log.Info("job succeeded", "duration_ms", elapsed.Milliseconds())
 		return
 	}
 
 	if errors.Is(context.Cause(ctx), ErrJobCancelled) {
 		// Someone else owns the outcome now; reporting would only hit ErrLeaseLost.
 		m.outcome(tj, outcomeLeaseLost)
-		log.Info("job stopped after cancellation or lease loss", "duration", elapsed)
+		log.Info("job stopped after cancellation or lease loss", "duration_ms", elapsed.Milliseconds())
 		return
 	}
 
@@ -388,11 +388,11 @@ func (w *Worker) execute(base context.Context, tj taskq.Job) {
 	}
 	if out.State == taskq.StateDead {
 		m.outcome(tj, outcomeDead)
-		log.Error("job dead", "err", err, "duration", elapsed, "permanent", IsPermanent(err))
+		log.Error("job dead", "err", err, "duration_ms", elapsed.Milliseconds(), "permanent", IsPermanent(err))
 		return
 	}
 	m.outcome(tj, outcomeRetried)
-	log.Warn("job failed, will retry", "err", err, "duration", elapsed, "retry_at", out.RunAt)
+	log.Warn("job failed, will retry", "err", err, "duration_ms", elapsed.Milliseconds(), "retry_at", out.RunAt)
 }
 
 func (w *Worker) reportError(log *slog.Logger, tj taskq.Job, err error, op string) {

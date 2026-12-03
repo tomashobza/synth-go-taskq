@@ -7,6 +7,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"os"
+	"strings"
 	"testing"
 	"time"
 
@@ -56,7 +57,7 @@ func Schema(t testing.TB) string {
 }
 
 // Pool opens a pool on a fresh schema without applying migrations.
-func Pool(t testing.TB, schema string, maxConns int32) *pgxpool.Pool {
+func Pool(t testing.TB, schema string, maxConns int) *pgxpool.Pool {
 	t.Helper()
 	pool, err := db.Connect(context.Background(), URL(t), db.Options{Schema: schema, MaxConns: maxConns})
 	if err != nil {
@@ -79,4 +80,16 @@ func New(t testing.TB) *pgxpool.Pool {
 		t.Fatalf("migrate: %v", err)
 	}
 	return pool
+}
+
+// SchemaURL creates a fresh schema and returns a connection string that
+// selects it, for tests that start whole binaries.
+func SchemaURL(t testing.TB) string {
+	t.Helper()
+	url := URL(t)
+	sep := "?"
+	if strings.Contains(url, "?") {
+		sep = "&"
+	}
+	return url + sep + "search_path=" + Schema(t)
 }
