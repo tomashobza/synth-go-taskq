@@ -223,8 +223,12 @@ func (w *Worker) fetchLoop(ctx, jobBase context.Context, queue string, concurren
 			}
 		}
 
-		batch, err := w.backend.Dequeue(ctx, queue, w.cfg.ID, free, w.cfg.LeaseTTL)
-		if err != nil && ctx.Err() == nil {
+		// Not cancelled by shutdown: aborting mid-statement could lease jobs
+		// we never see, leaving them stuck until their leases expire.
+		dctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 30*time.Second)
+		batch, err := w.backend.Dequeue(dctx, queue, w.cfg.ID, free, w.cfg.LeaseTTL)
+		cancel()
+		if err != nil {
 			log.Error("dequeue failed", "err", err)
 			w.cfg.Metrics.dequeueError(queue)
 		}
