@@ -41,8 +41,8 @@ func dequeueOne(t *testing.T, s *store.Store, queue, owner string) taskq.Job {
 	return jobs[0]
 }
 
-func leaseOf(j taskq.Job) store.Lease {
-	return store.Lease{JobID: j.ID, Owner: *j.LeaseOwner, Attempt: j.Attempts}
+func leaseOf(j taskq.Job) taskq.Lease {
+	return taskq.Lease{JobID: j.ID, Owner: *j.LeaseOwner, Attempt: j.Attempts}
 }
 
 func TestEnqueueDefaultsAndGet(t *testing.T) {

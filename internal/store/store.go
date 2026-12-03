@@ -198,14 +198,6 @@ func (s *Store) Cancel(ctx context.Context, id int64) (taskq.Job, error) {
 	return job, fmt.Errorf("job %d is already %s: %w", id, job.State, taskq.ErrConflict)
 }
 
-// Lease identifies one attempt of a job held by one worker. Completing or
-// failing with a stale lease returns taskq.ErrLeaseLost.
-type Lease struct {
-	JobID   int64
-	Owner   string
-	Attempt int
-}
-
 // Dequeue leases up to limit runnable jobs from queue for owner. Jobs come
 // back highest priority first, then oldest run_at. Paused queues yield nothing.
 func (s *Store) Dequeue(ctx context.Context, queue, owner string, limit int, ttl time.Duration) ([]taskq.Job, error) {
@@ -270,7 +262,7 @@ func (s *Store) Heartbeat(ctx context.Context, owner string, ids []int64, ttl ti
 }
 
 // Complete marks a leased job succeeded, storing an optional JSON result.
-func (s *Store) Complete(ctx context.Context, l Lease, result json.RawMessage) error {
+func (s *Store) Complete(ctx context.Context, l taskq.Lease, result json.RawMessage) error {
 	var res []byte
 	if len(result) > 0 {
 		res = result
@@ -289,16 +281,10 @@ func (s *Store) Complete(ctx context.Context, l Lease, result json.RawMessage) e
 	return nil
 }
 
-// FailOutcome reports what happened to a failed job.
-type FailOutcome struct {
-	State taskq.State
-	RunAt time.Time
-}
-
 // Fail records a failed attempt. The job is retried after retryIn unless
 // permanent is set or it has used all attempts, in which case it is dead.
-func (s *Store) Fail(ctx context.Context, l Lease, msg string, retryIn time.Duration, permanent bool) (FailOutcome, error) {
-	var out FailOutcome
+func (s *Store) Fail(ctx context.Context, l taskq.Lease, msg string, retryIn time.Duration, permanent bool) (taskq.FailOutcome, error) {
+	var out taskq.FailOutcome
 	var state string
 	err := s.db.QueryRow(ctx, `
 		UPDATE jobs SET

@@ -7,7 +7,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/synthetics/go-taskq/internal/store"
 	"github.com/synthetics/go-taskq/pkg/taskq"
 )
 
@@ -46,7 +45,7 @@ func TestConcurrentDequeueNeverDoubleDelivers(t *testing.T) {
 					}
 					seen[j.ID] = owner
 					mu.Unlock()
-					if err := s.Complete(ctx, store.Lease{JobID: j.ID, Owner: owner, Attempt: j.Attempts}, nil); err != nil {
+					if err := s.Complete(ctx, taskq.Lease{JobID: j.ID, Owner: owner, Attempt: j.Attempts}, nil); err != nil {
 						errs <- err
 						return
 					}

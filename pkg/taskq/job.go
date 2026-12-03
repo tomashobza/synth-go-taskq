@@ -191,3 +191,17 @@ type CronSchedule struct {
 	CreatedAt   time.Time       `json:"created_at"`
 	UpdatedAt   time.Time       `json:"updated_at"`
 }
+
+// Lease identifies one attempt of a job held by one worker. Completing or
+// failing with a stale lease returns ErrLeaseLost.
+type Lease struct {
+	JobID   int64
+	Owner   string
+	Attempt int
+}
+
+// FailOutcome reports where a failed job went: back to pending, or dead.
+type FailOutcome struct {
+	State State
+	RunAt time.Time
+}
