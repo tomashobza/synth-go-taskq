@@ -398,7 +398,7 @@ func (w *Worker) execute(base context.Context, tj taskq.Job) {
 func (w *Worker) reportError(log *slog.Logger, tj taskq.Job, err error, op string) {
 	if errors.Is(err, taskq.ErrLeaseLost) {
 		w.cfg.Metrics.outcome(tj, outcomeLeaseLost)
-		log.Warn("lease lost before "+op+"; result discarded")
+		log.Warn("lease lost before " + op + "; result discarded")
 		return
 	}
 	w.cfg.Metrics.outcome(tj, outcomeReportError)

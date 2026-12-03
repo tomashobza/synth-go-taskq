@@ -205,3 +205,15 @@ type FailOutcome struct {
 	State State
 	RunAt time.Time
 }
+
+// CronInput is the body for creating or replacing a schedule. Enabled
+// defaults to true when omitted.
+type CronInput struct {
+	Spec        string          `json:"spec"`
+	Queue       string          `json:"queue"`
+	Kind        string          `json:"kind"`
+	Payload     json.RawMessage `json:"payload,omitempty"`
+	Priority    int             `json:"priority,omitempty"`
+	MaxAttempts int             `json:"max_attempts,omitempty"`
+	Enabled     *bool           `json:"enabled,omitempty"`
+}
